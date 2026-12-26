@@ -10,7 +10,7 @@ PluginButton {
     property bool busy: false
 
     implicitWidth: plugin.s(76)
-    implicitHeight: plugin.s(78)
+    implicitHeight: plugin.s(84)
     enabled: !busy
     accentColor: plugin.theme.surface0
 
@@ -19,12 +19,12 @@ PluginButton {
 
         font.family: caption.font.family
         font.pixelSize: root.plugin.s(11)
-        text: caption.text.split(" ").reduce((a, b) => b.length > a.length ? b : a, "")
+        text: caption.text.split(/[ -]/).reduce((a, b) => b.length > a.length ? b : a, "")
     }
 
     Column {
         anchors.centerIn: parent
-        width: parent.width - root.plugin.s(4)
+        width: parent.width - root.plugin.s(16)
         spacing: root.plugin.s(6)
 
         PluginIcon {

@@ -190,9 +190,8 @@ Popup {
                             implicitHeight: plugin.s(32)
                             icon: root.unpairing ? "" : "󰌸"
                             text: root.unpairing ? plugin.t("unpair_ask", "Unpair this device?") : plugin.t("unpair", "Unpair")
-                            accentColor: plugin.theme.surface1
-                            bgOpacity: root.unpairing || isHoveredOrHighlighted ? 1 : 0
-                            textColor: root.unpairing ? plugin.theme.red : plugin.theme.subtext0
+                            accentColor: plugin.theme.surface2
+                            textColor: root.unpairing ? plugin.theme.red : plugin.theme.text
                             onClicked: {
                                 if (root.unpairing) root.main.pairing(root.device, "unpair");
                                 root.unpairing = !root.unpairing;
