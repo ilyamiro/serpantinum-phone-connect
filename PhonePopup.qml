@@ -152,28 +152,11 @@ Popup {
                         Layout.fillWidth: true
                         spacing: plugin.s(12)
 
-                        InfoRow {
-                            visible: root.connected && root.device.battery >= 0
+                        PhoneRows {
+                            Layout.fillWidth: true
+                            visible: root.connected
                             plugin: root.plugin
-                            icon: root.connected && root.device.charging ? "󰂄" : "󰁹"
-                            label: Shell.I18n.t("widgets.types.battery", "Battery")
-                            value: root.connected ? (root.device.charging ? root.plugin.t("charging", "Charging") : root.device.battery + "%") : ""
-                        }
-
-                        InfoRow {
-                            visible: root.connected && root.device.network !== ""
-                            plugin: root.plugin
-                            icon: ["󰢿", "󰢼", "󰢽", "󰢾", "󰢾"][root.connected ? root.device.strength : 0] || "󰢿"
-                            label: Shell.I18n.t("guide.bar.modules.network", "Network")
-                            value: root.connected ? root.device.network : ""
-                        }
-
-                        InfoRow {
-                            visible: root.connected && root.device.features.indexOf("kdeconnect_notifications") >= 0
-                            plugin: root.plugin
-                            icon: "󰂜"
-                            label: Shell.I18n.t("syspanel.notifications.title", "Notifications")
-                            value: String(root.entries.length)
+                            device: root.device
                         }
 
                         InfoRow {

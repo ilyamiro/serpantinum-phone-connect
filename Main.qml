@@ -13,6 +13,8 @@ PluginMain {
     property string status: "loading"
     property var devices: []
     property bool popupShown: false
+    property bool popoutShown: false
+    readonly property bool detailed: popupShown || popoutShown
     property var pickerScreen: null
     property string browsing: ""
     property string message: ""
@@ -48,7 +50,7 @@ PluginMain {
         }
         reading = true;
         outdated = false;
-        plugin.exec(["sh", plugin.path + "/state.sh", popupShown ? "full" : "short"], (code, out) => {
+        plugin.exec(["sh", plugin.path + "/state.sh", detailed ? "full" : "short"], (code, out) => {
             reading = false;
             status = code === 0 ? "ready" : "missing";
             devices = code === 0 ? parse(out) : [];
@@ -121,7 +123,7 @@ PluginMain {
             return;
         }
         if (signal.member === "pairingFailed") report(signal.payload.data[0], true);
-        if (watched.indexOf(signal.interface) >= 0 || (popupShown && signal.interface === service + ".device.notifications")) reload();
+        if (watched.indexOf(signal.interface) >= 0 || (detailed && signal.interface === service + ".device.notifications")) reload();
     }
 
     function report(text, isError) {
@@ -254,8 +256,8 @@ PluginMain {
         message = "";
         if (!popupShown) return;
         if (status === "ready" && !(current && current.online)) search();
-        reload();
     }
+    onDetailedChanged: if (detailed) reload()
 
     Timer {
         id: messageTime
