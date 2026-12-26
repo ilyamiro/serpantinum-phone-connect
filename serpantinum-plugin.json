@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "serpantinum.phone-connect",
+  "name": "@name",
+  "version": "1.0.0",
+  "description": "@description",
+  "authors": ["ilyamiro"],
+  "license": "MIT",
+  "homepage": "https://github.com/ilyamiro/serpantinum-phone-connect",
+  "tags": ["phone", "android", "kde connect", "files", "notifications"],
+  "api": 1,
+  "icon": "󰄜",
+  "i18n": "i18n",
+  "permissions": ["exec"],
+  "main": "Main.qml",
+  "contributes": {
+    "barModules": [
+      { "id": "phone", "name": "@name", "icon": "󰄜", "face": "BarPhone.qml" }
+    ],
+    "popups": [
+      { "id": "phone", "file": "PhonePopup.qml", "width": 460, "height": 720 }
+    ],
+    "windows": [
+      { "id": "picker", "file": "FileWindow.qml" }
+    ],
+    "menuItems": [
+      { "id": "phone", "name": "@name", "icon": "󰄜", "action": { "popup": "phone" } }
+    ],
+    "settings": [
+      { "key": "showBattery", "type": "switch", "label": "@set_battery", "default": true },
+      { "key": "hideOffline", "type": "switch", "label": "@set_hide", "default": false }
+    ]
+  }
+}
