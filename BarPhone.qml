@@ -12,15 +12,10 @@ BarFace {
     readonly property bool low: battery >= 0 && battery <= 20 && !charging
     readonly property bool isFaceVisible: isPreview || online || !plugin.setting("hideOffline")
 
-    tooltip: {
-        if (!phone) return plugin.name;
-        if (!phone.online) return phone.name + "\n" + plugin.t("not_connected", "Not connected");
-        return phone.name + (battery >= 0 ? "\n" + battery + "%" + (charging ? " · " + plugin.t("charging", "Charging") : "") : "");
-    }
     onClicked: root.togglePopup("phone")
 
     Grid {
-        columns: root.isVertical ? 1 : 2
+        columns: root.isVertical || !label.visible ? 1 : 2
         spacing: root.s(5)
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
@@ -32,6 +27,8 @@ BarFace {
         }
 
         PluginText {
+            id: label
+
             visible: root.battery >= 0 && plugin.setting("showBattery")
             text: root.battery + (root.isVertical ? "" : "%")
             font.pixelSize: root.s(root.isVertical ? 11 : 13)
