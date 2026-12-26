@@ -29,7 +29,6 @@
   "no_devices": "Ningún dispositivo",
   "no_devices_text": "Abre KDE Connect en tu teléfono y únete a la misma red. El cortafuegos debe permitir los puertos 1714 a 1764.",
   "search": "Buscar de nuevo",
-  "unpair_ask": "¿Desvincular este dispositivo?",
   "not_paired": "Aún sin vincular",
   "connected": "Conectado",
   "ring": "Hacer sonar",

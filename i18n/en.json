@@ -29,7 +29,6 @@
   "no_devices": "No device found",
   "no_devices_text": "Open KDE Connect on your phone and join the same network. A firewall has to let ports 1714 to 1764 through.",
   "search": "Search again",
-  "unpair_ask": "Unpair this device?",
   "not_paired": "Not paired yet",
   "connected": "Connected",
   "ring": "Ring",

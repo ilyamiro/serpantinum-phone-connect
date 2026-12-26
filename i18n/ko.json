@@ -29,7 +29,6 @@
   "no_devices": "기기를 찾을 수 없음",
   "no_devices_text": "휴대폰에서 KDE Connect를 열고 같은 네트워크에 연결하세요. 방화벽에서 1714~1764 포트를 허용해야 합니다.",
   "search": "다시 찾기",
-  "unpair_ask": "이 기기의 페어링을 해제할까요?",
   "not_paired": "아직 페어링되지 않음",
   "connected": "연결됨",
   "ring": "벨 울리기",

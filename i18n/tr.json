@@ -29,7 +29,6 @@
   "no_devices": "Cihaz bulunamadı",
   "no_devices_text": "Telefonunuzda KDE Connect'i açın ve aynı ağa bağlanın. Güvenlik duvarı 1714 ile 1764 arasındaki portlara izin vermelidir.",
   "search": "Yeniden ara",
-  "unpair_ask": "Bu cihazın eşleşmesi kaldırılsın mı?",
   "not_paired": "Henüz eşleşmedi",
   "connected": "Bağlı",
   "ring": "Çaldır",

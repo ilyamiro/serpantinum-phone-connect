@@ -56,6 +56,11 @@ Popup {
         unpairing = false;
         replyTo = null;
     }
+    onShownChanged: {
+        if (shown) return;
+        unpairing = false;
+        replyTo = null;
+    }
     onEntriesChanged: if (replyTo && !entries.some(entry => entry.id === replyTo.id)) replyTo = null
 
     Binding {
@@ -121,7 +126,7 @@ Popup {
                         iconFontSize: root.plugin.s(19)
                         icon: root.main.typeIcon(modelData)
                         accentColor: picked ? root.plugin.theme.surface2 : (modelData.pairing === "incoming" ? root.plugin.theme.peach : root.plugin.theme.surface0)
-                        textColor: picked ? root.plugin.theme.text : (modelData.pairing === "incoming" ? root.plugin.theme.crust : root.plugin.theme.overlay1)
+                        textColor: picked ? root.plugin.theme.text : (modelData.pairing === "incoming" ? root.plugin.theme.crust : (modelData.online ? root.plugin.theme.subtext1 : root.plugin.theme.overlay1))
                         onClicked: root.main.select(modelData.id)
                     }
                 }
@@ -152,11 +157,28 @@ Popup {
                         Layout.fillWidth: true
                         spacing: plugin.s(12)
 
-                        PhoneRows {
-                            Layout.fillWidth: true
-                            visible: root.connected
+                        InfoRow {
+                            visible: root.connected && root.device.battery >= 0
                             plugin: root.plugin
-                            device: root.device
+                            icon: root.connected && root.device.charging ? "󰂄" : "󰁹"
+                            label: Shell.I18n.t("widgets.types.battery", "Battery")
+                            value: root.connected ? root.device.battery + "%" + (root.device.charging ? " · " + root.plugin.t("charging", "Charging") : "") : ""
+                        }
+
+                        InfoRow {
+                            visible: root.connected && root.device.network !== ""
+                            plugin: root.plugin
+                            icon: ["󰢿", "󰢼", "󰢽", "󰢾", "󰢾"][root.connected ? root.device.strength : 0] || "󰢿"
+                            label: Shell.I18n.t("guide.bar.modules.network", "Network")
+                            value: root.connected ? root.device.network : ""
+                        }
+
+                        InfoRow {
+                            visible: root.connected && root.device.features.indexOf("kdeconnect_notifications") >= 0
+                            plugin: root.plugin
+                            icon: "󰂜"
+                            label: Shell.I18n.t("syspanel.notifications.title", "Notifications")
+                            value: root.connected ? String(root.device.notifications.length) : ""
                         }
 
                         InfoRow {
@@ -167,17 +189,31 @@ Popup {
                             value: root.connected ? root.device.address : ""
                         }
 
-                        PluginButton {
+                        RowLayout {
                             Layout.fillWidth: true
-                            Layout.topMargin: plugin.s(2)
-                            implicitHeight: plugin.s(32)
-                            icon: root.unpairing ? "" : "󰌸"
-                            text: root.unpairing ? plugin.t("unpair_ask", "Unpair this device?") : plugin.t("unpair", "Unpair")
-                            accentColor: plugin.theme.surface2
-                            textColor: root.unpairing ? plugin.theme.red : plugin.theme.text
-                            onClicked: {
-                                if (root.unpairing) root.main.pairing(root.device, "unpair");
-                                root.unpairing = !root.unpairing;
+                            Layout.topMargin: plugin.s(4)
+                            layoutDirection: Shell.I18n.layoutDirection
+                            uniformCellSizes: true
+                            spacing: plugin.s(8)
+
+                            PluginButton {
+                                Layout.fillWidth: true
+                                visible: root.unpairing
+                                text: plugin.t("cancel", "Cancel")
+                                accentColor: plugin.theme.surface2
+                                onClicked: root.unpairing = false
+                            }
+
+                            PluginButton {
+                                Layout.fillWidth: true
+                                icon: root.unpairing ? "" : "󰌸"
+                                text: plugin.t("unpair", "Unpair")
+                                accentColor: root.unpairing ? plugin.theme.red : plugin.theme.surface2
+                                textColor: root.unpairing ? plugin.theme.crust : plugin.theme.text
+                                onClicked: {
+                                    if (root.unpairing) root.main.pairing(root.device, "unpair");
+                                    root.unpairing = !root.unpairing;
+                                }
                             }
                         }
                     }
@@ -223,6 +259,17 @@ Popup {
                     values: root.entries.map(entry => entry.id)
                 }
 
+                add: Transition {
+                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180; easing.type: Easing.OutCubic }
+                }
+                remove: Transition {
+                    NumberAnimation { property: "opacity"; to: 0; duration: 120; easing.type: Easing.OutCubic }
+                }
+                displaced: Transition {
+                    NumberAnimation { property: "y"; duration: 200; easing.type: Easing.OutCubic }
+                    NumberAnimation { property: "opacity"; to: 1; duration: 200 }
+                }
+
                 delegate: PhoneNotification {
                     required property string modelData
 
@@ -260,11 +307,11 @@ Popup {
                         "button": plugin.t("pair", "Pair"), "run": () => root.main.pairing(device, "requestPairing")
                     };
                     if (!device.online) return {
-                        "icon": "󰥐", "title": plugin.t("offline", "Out of reach"),
+                        "icon": "", "title": plugin.t("offline", "Out of reach"),
                         "text": plugin.t("offline_text", "Open KDE Connect on the device and check that it is on the same network"),
                         "button": plugin.t("search", "Search again"), "run": () => root.main.search()
                     };
-                    return { "icon": "󰂜", "title": plugin.t("no_notifications", "No notifications"), "text": "" };
+                    return { "icon": "", "title": plugin.t("no_notifications", "No notifications"), "text": "" };
                 }
 
                 Layout.fillWidth: true
@@ -280,6 +327,7 @@ Popup {
 
                     PluginIcon {
                         Layout.alignment: Qt.AlignHCenter
+                        visible: text !== ""
                         text: center.content.icon
                         font.pixelSize: plugin.s(32)
                         color: plugin.theme.overlay1
@@ -290,7 +338,8 @@ Popup {
                         horizontalAlignment: Text.AlignHCenter
                         text: center.content.title
                         font.pixelSize: plugin.s(14)
-                        font.bold: true
+                        font.bold: center.content.text !== ""
+                        color: font.bold ? plugin.theme.text : plugin.theme.subtext0
                         wrapMode: Text.Wrap
                     }
 
@@ -359,6 +408,7 @@ Popup {
                     Layout.fillWidth: true
                     implicitHeight: root.plugin.s(40)
                     baseColor: root.plugin.theme.surface0
+                    subTextColor: root.plugin.theme.text
                     placeholderText: root.replyTo ? root.plugin.t("reply_to", "Reply to {name}").replace("{name}", root.replyTo.title || root.replyTo.app) : root.plugin.t("text_hint", "Send text or a link")
                     onAccepted: root.submit()
                 }

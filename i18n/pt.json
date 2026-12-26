@@ -29,7 +29,6 @@
   "no_devices": "Nenhum dispositivo encontrado",
   "no_devices_text": "Abra o KDE Connect no telefone e entre na mesma rede. O firewall precisa liberar as portas 1714 a 1764.",
   "search": "Procurar de novo",
-  "unpair_ask": "Desparear este dispositivo?",
   "not_paired": "Ainda não pareado",
   "connected": "Conectado",
   "ring": "Tocar",

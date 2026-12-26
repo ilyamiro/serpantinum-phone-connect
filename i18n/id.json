@@ -29,7 +29,6 @@
   "no_devices": "Perangkat tidak ditemukan",
   "no_devices_text": "Buka KDE Connect di ponsel dan sambungkan ke jaringan yang sama. Firewall harus mengizinkan port 1714 sampai 1764.",
   "search": "Cari lagi",
-  "unpair_ask": "Lepas pasangan perangkat ini?",
   "not_paired": "Belum dipasangkan",
   "connected": "Terhubung",
   "ring": "Deringkan",

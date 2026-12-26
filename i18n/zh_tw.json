@@ -29,7 +29,6 @@
   "no_devices": "找不到裝置",
   "no_devices_text": "在手機上開啟 KDE Connect 並連線到同一個網路。防火牆需要放行 1714 到 1764 連接埠。",
   "search": "重新尋找",
-  "unpair_ask": "取消與此裝置配對？",
   "not_paired": "尚未配對",
   "connected": "已連線",
   "ring": "響鈴",

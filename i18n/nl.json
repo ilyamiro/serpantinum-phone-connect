@@ -29,7 +29,6 @@
   "no_devices": "Geen apparaat gevonden",
   "no_devices_text": "Open KDE Connect op je telefoon en gebruik hetzelfde netwerk. Een firewall moet poorten 1714 tot 1764 doorlaten.",
   "search": "Opnieuw zoeken",
-  "unpair_ask": "Dit apparaat ontkoppelen?",
   "not_paired": "Nog niet gekoppeld",
   "connected": "Verbonden",
   "ring": "Laten overgaan",

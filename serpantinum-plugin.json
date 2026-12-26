@@ -18,7 +18,7 @@
       { "id": "phone", "name": "@name", "icon": "󰄜", "face": "BarPhone.qml" }
     ],
     "popups": [
-      { "id": "phone", "file": "PhonePopup.qml", "width": 460, "height": 720 }
+      { "id": "phone", "file": "PhonePopup.qml", "width": 460, "height": 684 }
     ],
     "windows": [
       { "id": "picker", "file": "FileWindow.qml" }

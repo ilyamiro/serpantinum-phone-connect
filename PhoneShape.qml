@@ -123,10 +123,10 @@ Item {
 
                     PluginIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        visible: root.battery < 0 || root.charging
-                        text: root.battery >= 0 ? "󱐋" : (root.online ? "󰄬" : "󰅖")
+                        visible: root.online && (root.battery < 0 || root.charging)
+                        text: root.battery >= 0 ? "󱐋" : "󰄬"
                         font.pixelSize: root.plugin.s(root.battery >= 0 ? 20 : 30)
-                        color: root.online ? face.ink : root.theme.overlay1
+                        color: face.ink
                     }
 
                     PluginText {
@@ -173,7 +173,7 @@ Item {
                 width: root.plugin.s(8)
                 height: width
                 radius: width / 2
-                color: root.theme.crust
+                color: root.theme.overlay0
             }
         }
     }

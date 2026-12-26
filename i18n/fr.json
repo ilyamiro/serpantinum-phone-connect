@@ -29,7 +29,6 @@
   "no_devices": "Aucun appareil trouvé",
   "no_devices_text": "Ouvrez KDE Connect sur votre téléphone et rejoignez le même réseau. Le pare-feu doit laisser passer les ports 1714 à 1764.",
   "search": "Chercher à nouveau",
-  "unpair_ask": "Dissocier cet appareil ?",
   "not_paired": "Pas encore associé",
   "connected": "Connecté",
   "ring": "Faire sonner",

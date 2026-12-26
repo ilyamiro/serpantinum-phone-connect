@@ -29,7 +29,6 @@
   "no_devices": "Kein Gerät gefunden",
   "no_devices_text": "Öffne KDE Connect auf deinem Handy und verbinde es mit demselben Netzwerk. Eine Firewall muss die Ports 1714 bis 1764 durchlassen.",
   "search": "Erneut suchen",
-  "unpair_ask": "Dieses Gerät entkoppeln?",
   "not_paired": "Noch nicht gekoppelt",
   "connected": "Verbunden",
   "ring": "Klingeln",

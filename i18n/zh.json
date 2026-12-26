@@ -29,7 +29,6 @@
   "no_devices": "未找到设备",
   "no_devices_text": "在手机上打开 KDE Connect 并连接到同一网络。防火墙需要放行 1714 到 1764 端口。",
   "search": "重新查找",
-  "unpair_ask": "取消与此设备配对？",
   "not_paired": "尚未配对",
   "connected": "已连接",
   "ring": "响铃",

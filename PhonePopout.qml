@@ -15,6 +15,14 @@ PanelWindow {
 
     readonly property var main: plugin.main
     readonly property var device: main.phone
+    readonly property var stats: {
+        if (!device || !device.online) return [];
+        const list = [];
+        if (device.battery >= 0) list.push({ "icon": device.charging ? "󰂄" : "󰁹", "value": device.battery + "%", "low": device.battery <= 20 && !device.charging });
+        if (device.network !== "") list.push({ "icon": ["󰢿", "󰢼", "󰢽", "󰢾", "󰢾"][device.strength] || "󰢿", "value": device.network });
+        if (device.features.indexOf("kdeconnect_notifications") >= 0) list.push({ "icon": "󰂜", "value": String(device.notifications.length) });
+        return list;
+    }
 
     signal clicked()
 
@@ -122,8 +130,8 @@ PanelWindow {
 
     visible: reveal.active
 
-    property real menuWidth: s(250)
-    property real menuHeight: info.implicitHeight + s(28)
+    property real menuWidth: info.implicitWidth + s(28)
+    property real menuHeight: info.implicitHeight + s(24)
 
     Behavior on menuHeight {
         enabled: root.glidePlacement
@@ -282,45 +290,62 @@ PanelWindow {
                 id: info
 
                 x: root.s(14)
-                y: root.s(14)
-                width: root.menuWidth - root.s(28)
-                spacing: root.s(12)
+                y: root.s(12)
+                spacing: root.s(6)
 
-                ColumnLayout {
+                PluginText {
+                    Layout.preferredWidth: Math.min(implicitWidth, root.s(220))
                     Layout.fillWidth: true
-                    spacing: root.s(2)
+                    horizontalAlignment: Shell.I18n.textAlignment
+                    text: root.device ? root.device.name : root.plugin.name
+                    textFormat: Text.PlainText
+                    font.bold: true
+                    elide: Text.ElideRight
+                }
 
-                    PluginText {
-                        Layout.fillWidth: true
-                        horizontalAlignment: Shell.I18n.textAlignment
-                        text: root.device ? root.device.name : root.plugin.name
-                        textFormat: Text.PlainText
-                        font.pixelSize: root.s(15)
-                        font.weight: Font.Black
-                        elide: Text.ElideRight
-                    }
-
-                    PluginText {
-                        Layout.fillWidth: true
-                        horizontalAlignment: Shell.I18n.textAlignment
-                        font.pixelSize: root.s(12)
-                        elide: Text.ElideRight
-                        color: root.device && root.device.online ? root.plugin.theme.green : root.plugin.theme.subtext0
-                        text: {
-                            if (root.device) return root.device.online ? root.plugin.t("connected", "Connected") : root.plugin.t("not_connected", "Not connected");
-                            if (root.main.status === "blocked") return root.plugin.t("blocked", "Permission needed");
-                            if (root.main.status === "missing") return root.plugin.t("missing", "KDE Connect not found");
-                            if (root.main.status === "stopped") return root.plugin.t("stopped", "KDE Connect is not running");
-                            return root.plugin.t("not_paired", "Not paired yet");
-                        }
+                PluginText {
+                    Layout.fillWidth: true
+                    visible: root.stats.length === 0
+                    horizontalAlignment: Shell.I18n.textAlignment
+                    font.pixelSize: root.s(12)
+                    color: root.plugin.theme.subtext0
+                    text: {
+                        if (root.device) return root.device.online ? root.plugin.t("connected", "Connected") : root.plugin.t("not_connected", "Not connected");
+                        if (root.main.status === "blocked") return root.plugin.t("blocked", "Permission needed");
+                        if (root.main.status === "missing") return root.plugin.t("missing", "KDE Connect not found");
+                        if (root.main.status === "stopped") return root.plugin.t("stopped", "KDE Connect is not running");
+                        return root.plugin.t("not_paired", "Not paired yet");
                     }
                 }
 
-                PhoneRows {
-                    Layout.fillWidth: true
-                    visible: root.device !== null && root.device.online
-                    plugin: root.plugin
-                    device: root.device
+                RowLayout {
+                    visible: root.stats.length > 0
+                    layoutDirection: Shell.I18n.layoutDirection
+                    spacing: root.s(14)
+
+                    Repeater {
+                        model: root.stats
+
+                        RowLayout {
+                            required property var modelData
+
+                            layoutDirection: Shell.I18n.layoutDirection
+                            spacing: root.s(5)
+
+                            PluginIcon {
+                                text: modelData.icon
+                                font.pixelSize: root.s(15)
+                                color: modelData.low ? root.plugin.theme.red : root.plugin.theme.subtext0
+                            }
+
+                            PluginText {
+                                text: modelData.value
+                                textFormat: Text.PlainText
+                                font.pixelSize: root.s(12)
+                                color: modelData.low ? root.plugin.theme.red : root.plugin.theme.text
+                            }
+                        }
+                    }
                 }
             }
         }
