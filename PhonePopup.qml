@@ -338,7 +338,7 @@ Popup {
                         horizontalAlignment: Text.AlignHCenter
                         text: center.content.title
                         font.pixelSize: plugin.s(14)
-                        font.bold: center.content.text !== ""
+                        font.bold: center.content.icon + center.content.text !== ""
                         color: font.bold ? plugin.theme.text : plugin.theme.subtext0
                         wrapMode: Text.Wrap
                     }
