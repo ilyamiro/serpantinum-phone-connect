@@ -10,7 +10,7 @@ PluginButton {
     property bool busy: false
 
     implicitWidth: plugin.s(76)
-    implicitHeight: plugin.s(84)
+    implicitHeight: plugin.s(76)
     enabled: !busy
     accentColor: plugin.theme.surface0
 

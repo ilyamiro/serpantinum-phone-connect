@@ -315,6 +315,8 @@ PanelWindow {
                         if (root.main.status === "blocked") return root.plugin.t("blocked", "Permission needed");
                         if (root.main.status === "missing") return root.plugin.t("missing", "KDE Connect not found");
                         if (root.main.status === "stopped") return root.plugin.t("stopped", "KDE Connect is not running");
+                        if (root.main.status === "loading") return root.plugin.t("looking", "Looking for your phone");
+                        if (root.main.devices.length === 0) return root.plugin.t("no_devices", "No device found");
                         return root.plugin.t("not_paired", "Not paired yet");
                     }
                 }

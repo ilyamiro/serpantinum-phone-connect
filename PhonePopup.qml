@@ -24,7 +24,7 @@ Popup {
             "loading": { "icon": "󰄜", "title": plugin.t("looking", "Looking for your phone"), "text": "" },
             "blocked": { "icon": "󰌾", "title": plugin.t("blocked", "Permission needed"), "text": plugin.t("blocked_text", "Allow this plugin to run programs in its settings, so it can talk to KDE Connect") },
             "missing": { "icon": "󰥐", "title": plugin.t("missing", "KDE Connect not found"), "text": plugin.t("missing_text", "Install KDE Connect on this computer and on your phone"), "button": plugin.t("get", "Get KDE Connect"), "run": () => plugin.openUrl("https://kdeconnect.kde.org/download.html") },
-            "stopped": { "icon": "󰥐", "title": plugin.t("stopped", "KDE Connect is not running"), "text": "", "button": plugin.t("start", "Start it"), "run": () => main.reload() },
+            "stopped": { "icon": "󰥐", "title": plugin.t("stopped", "KDE Connect is not running"), "text": "", "button": plugin.t("start", "Start it"), "run": () => main.start() },
             "ready": { "icon": "󰄜", "title": plugin.t("no_devices", "No device found"), "text": plugin.t("no_devices_text", "Open KDE Connect on your phone and join the same network. A firewall has to let ports 1714 to 1764 through."), "button": plugin.t("search", "Search again"), "run": () => main.search() }
         };
         return states[main ? main.status : "loading"];
@@ -173,19 +173,51 @@ Popup {
                     }
                 }
 
-                Repeater {
-                    model: root.main && root.main.devices.length > 1 ? root.main.devices : []
+                ListView {
+                    id: switcher
 
-                    PluginIconButton {
-                        required property var modelData
-                        readonly property bool picked: modelData.id === root.deviceId
+                    readonly property var ids: root.main ? root.main.devices.map(device => device.id) : []
+                    readonly property real fullWidth: ids.length * plugin.s(46) - spacing
+
+                    Layout.preferredWidth: Math.min(fullWidth, plugin.s(203))
+                    Layout.preferredHeight: plugin.s(38)
+                    visible: ids.length > 1
+                    orientation: ListView.Horizontal
+                    layoutDirection: Shell.I18n.layoutDirection
+                    spacing: plugin.s(8)
+                    clip: fullWidth > width
+                    boundsBehavior: Flickable.StopAtBounds
+                    highlightMoveDuration: 0
+                    currentIndex: ids.indexOf(root.deviceId)
+                    model: ScriptModel {
+                        values: switcher.ids
+                    }
+
+                    MouseArea {
+                        parent: switcher
+                        anchors.fill: parent
+                        z: 1
+                        acceptedButtons: Qt.NoButton
+                        cursorShape: Qt.PointingHandCursor
+                        onWheel: wheel => {
+                            const step = wheel.angleDelta.y * (Shell.I18n.rtl ? -1 : 1);
+                            const end = switcher.originX + switcher.contentWidth - switcher.width;
+                            switcher.contentX = Math.max(switcher.originX, Math.min(end, switcher.contentX - step));
+                        }
+                    }
+
+                    delegate: PluginIconButton {
+                        required property string modelData
+                        readonly property var target: root.main.devices.find(device => device.id === modelData) || null
+                        readonly property bool picked: modelData === root.deviceId
+                        readonly property bool asking: target !== null && target.pairing === "incoming"
 
                         size: root.plugin.s(38)
                         iconFontSize: root.plugin.s(19)
-                        icon: root.main.typeIcon(modelData)
-                        accentColor: picked ? root.plugin.theme.surface2 : (modelData.pairing === "incoming" ? root.plugin.theme.peach : root.plugin.theme.surface0)
-                        textColor: picked ? root.plugin.theme.text : (modelData.pairing === "incoming" ? root.plugin.theme.crust : (modelData.online ? root.plugin.theme.subtext1 : root.plugin.theme.overlay1))
-                        onClicked: root.main.select(modelData.id)
+                        icon: root.main.typeIcon(target)
+                        accentColor: picked ? root.plugin.theme.surface2 : (asking ? root.plugin.theme.peach : root.plugin.theme.surface0)
+                        textColor: picked ? root.plugin.theme.text : (asking ? root.plugin.theme.crust : (target && target.online ? root.plugin.theme.subtext1 : root.plugin.theme.overlay1))
+                        onClicked: root.main.select(modelData)
                     }
                 }
             }
@@ -193,7 +225,7 @@ Popup {
             PluginCard {
                 Layout.fillWidth: true
                 visible: root.device !== null && root.device.paired
-                implicitHeight: details.implicitHeight + plugin.s(32)
+                implicitHeight: details.implicitHeight + plugin.s(20)
 
                 RowLayout {
                     id: details
@@ -272,6 +304,14 @@ Popup {
                                     if (root.unpairing) root.main.pairing(root.device, "unpair");
                                     root.unpairing = !root.unpairing;
                                 }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    visible: root.unpairing
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: parent.clicked()
+                                    onDoubleClicked: {}
+                                }
                             }
                         }
                     }
@@ -342,7 +382,9 @@ Popup {
                         root.replyTo = entry;
                         input.forceInputFocus();
                     }
-                    onDismissClicked: root.main.dismiss(root.device, modelData)
+                    onDismissClicked: root.main.dismiss(root.device, modelData, ok => {
+                        if (!ok) restore();
+                    })
                 }
             }
 
@@ -400,7 +442,7 @@ Popup {
                     PluginText {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
-                        text: center.content.title
+                        text: root.device === null && root.main && root.main.message !== "" ? root.main.message : center.content.title
                         font.pixelSize: plugin.s(14)
                         font.bold: center.content.icon + center.content.text !== ""
                         color: font.bold ? plugin.theme.text : plugin.theme.subtext0
@@ -474,7 +516,7 @@ Popup {
                     Layout.fillWidth: true
                     implicitHeight: root.plugin.s(40)
                     baseColor: root.plugin.theme.surface0
-                    placeholderText: root.replyTo ? root.plugin.t("reply_to", "Reply to {name}").replace("{name}", root.replyTo.title || root.replyTo.app) : root.plugin.t("text_hint", "Send text or a link")
+                    placeholderText: root.replyTo ? root.plugin.t("reply_to", "Reply to {name}").replace("{name}", root.main.plain(root.replyTo.title || root.replyTo.app)) : root.plugin.t("text_hint", "Send text or a link")
                     onAccepted: root.submit()
                 }
 

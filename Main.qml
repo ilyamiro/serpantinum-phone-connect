@@ -37,6 +37,10 @@ PluginMain {
         return ({ "phone": "󰄜", "tablet": "󰓶", "laptop": "󰌢", "tv": "󰔂" })[device ? device.type : "phone"] || "󰍹";
     }
 
+    function plain(text) {
+        return text.replace(/<|&(?=lt;)/g, "$&\u2060");
+    }
+
     function rank(device) {
         if (device.pairing === "incoming") return 0;
         if (device.paired) return device.online ? 1 : 2;
@@ -65,6 +69,11 @@ PluginMain {
             }
             if (outdated) reload();
         });
+    }
+
+    function start() {
+        status = "loading";
+        reload();
     }
 
     function parse(out) {
@@ -139,7 +148,7 @@ PluginMain {
 
     function report(text, isError) {
         if (!popupShown) {
-            plugin.notify(plugin.name, text);
+            plugin.notify(plugin.name, plain(text));
             return;
         }
         message = text;
@@ -170,7 +179,9 @@ PluginMain {
     }
 
     function search() {
-        call("", "daemon", "forceOnNetworkChange", []);
+        call("", "daemon", "forceOnNetworkChange", [], ok => {
+            if (ok && popupShown) report(plugin.t("looking", "Looking for your phone"));
+        });
     }
 
     function select(id) {
@@ -199,8 +210,16 @@ PluginMain {
     }
 
     function sendFiles(device, paths) {
+        if (paths.some(path => !path.startsWith("/"))) {
+            report(plugin.t("failed", "That didn't work"), true);
+            return;
+        }
         plugin.exec(["find", "-L"].concat(paths, ["-maxdepth", "0", "-type", "f", "-readable"]), (code, out) => {
-            if (code !== 0 || paths.some(path => !path.startsWith("/")) || out.split("\n").length - 1 < paths.length) {
+            if (code !== 0) {
+                report(plugin.t("failed", "That didn't work"), true);
+                return;
+            }
+            if (out.split("\n").length - 1 < paths.length) {
                 report(plugin.t("only_files", "Only files can be sent, not folders"), true);
                 return;
             }
@@ -212,9 +231,11 @@ PluginMain {
     function drop(device, event) {
         const urls = event.urls.map(String);
         const files = urls.filter(url => url.startsWith("file://")).map(url => decodeURIComponent(url.slice(7)));
+        const text = urls.length > 0 ? urls.join("\n") : event.text;
         event.accept(Qt.CopyAction);
         if (files.length > 0) sendFiles(device, files);
-        else if (urls.length > 0 || event.hasText) sendText(device, urls.length > 0 ? urls[0] : event.text);
+        else if (text.trim() !== "") sendText(device, text);
+        else report(plugin.t("failed", "That didn't work"), true);
     }
 
     function browse(device) {
@@ -245,8 +266,8 @@ PluginMain {
         });
     }
 
-    function dismiss(device, id) {
-        call("/devices/" + device.id + "/notifications/" + id, "device.notifications.notification", "dismiss", []);
+    function dismiss(device, id, done) {
+        call("/devices/" + device.id + "/notifications/" + id, "device.notifications.notification", "dismiss", [], done);
     }
 
     function reply(device, id, text, done) {
@@ -257,6 +278,7 @@ PluginMain {
     }
 
     onAllowedChanged: {
+        session++;
         if (allowed) {
             status = "loading";
             reload();

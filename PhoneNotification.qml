@@ -8,17 +8,27 @@ Item {
     property var entry: null
 
     readonly property var card: loader.item
-    readonly property string appLabel: card && entry && !card.expanded && entry.app !== entry.title ? entry.app : ""
+    readonly property string appLabel: card && entry && !card.expanded && entry.app !== entry.title ? plugin.main.plain(entry.app) : ""
     readonly property var details: entry ? {
-        "summary": entry.title || entry.app,
-        "body": entry.text !== entry.title ? entry.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") : "",
-        "appName": entry.app,
+        "summary": plugin.main.plain(entry.title || entry.app),
+        "body": entry.text !== entry.title ? styled(entry.text) : "",
+        "appName": plugin.main.plain(entry.app),
         "icon": entry.icon,
         "read": true
     } : null
 
     signal replyClicked()
     signal dismissClicked()
+
+    function styled(text) {
+        if (!/[&<\n]/.test(text)) return text;
+        return "<b></b>" + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>\n");
+    }
+
+    function restore() {
+        card.dragX = 0;
+        card.isDismissing = false;
+    }
 
     implicitHeight: card ? card.implicitHeight : 0
     onAppLabelChanged: if (card) card.timeText = appLabel
@@ -32,12 +42,8 @@ Item {
             readonly property var actions: [{ "identifier": "reply", "invoke": () => root.replyClicked() }]
 
             function close() {
-                if (root.entry && root.entry.dismissable) {
-                    root.dismissClicked();
-                } else {
-                    root.card.dragX = 0;
-                    root.card.isDismissing = false;
-                }
+                if (root.entry && root.entry.dismissable) root.dismissClicked();
+                else root.restore();
             }
         }
     }

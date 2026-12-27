@@ -29,4 +29,4 @@ serpantinum plugin ipc serpantinum.phone-connect send ~/photo.jpg
 serpantinum plugin ipc serpantinum.phone-connect status
 ```
 
-It asks for the permission to run commands, which it uses to talk to KDE Connect.
+It asks for the permission to run commands, which it uses to talk to KDE Connect with `busctl`, a part of systemd.

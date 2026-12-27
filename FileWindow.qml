@@ -23,7 +23,7 @@ PluginWindow {
         id: picker
 
         rootObj: root
-        titleText: root.plugin.t("send_to", "Send to {name}").replace("{name}", root.device ? root.device.name : "")
+        titleText: root.plugin.t("send_to", "Send to {name}").replace("{name}", root.device ? root.plugin.main.plain(root.device.name) : "")
         doneButtonText: root.plugin.t("send", "Send")
         onFileSelected: path => root.plugin.main.sendFiles(root.device, [path])
         onClosed: root.close()
