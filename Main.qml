@@ -13,14 +13,15 @@ PluginMain {
     property string status: "loading"
     property var devices: []
     property bool popupShown: false
-    property bool popoutShown: false
-    readonly property bool detailed: popupShown || popoutShown
+    property int popoutsShown: 0
+    readonly property bool detailed: popupShown || popoutsShown > 0
     property var pickerScreen: null
     property string browsing: ""
     property string message: ""
     property bool failed: false
     property bool reading: false
     property bool outdated: false
+    property int session: 0
 
     readonly property var current: {
         const chosen = plugin ? plugin.setting("device", "") : "";
@@ -50,10 +51,18 @@ PluginMain {
         }
         reading = true;
         outdated = false;
-        plugin.exec(["sh", plugin.path + "/state.sh", detailed ? "full" : "short"], (code, out) => {
+        const started = session;
+        const full = detailed;
+        plugin.exec(["sh", plugin.path + "/state.sh", full ? "full" : "short"], (code, out) => {
             reading = false;
-            status = code === 0 ? "ready" : "missing";
-            devices = code === 0 ? parse(out) : [];
+            if (started === session) {
+                const found = code === 0 ? parse(out) : [];
+                if (!full) {
+                    for (const device of found) device.notifications = (devices.find(old => old.id === device.id) || device).notifications;
+                }
+                status = code === 0 ? "ready" : "missing";
+                devices = found;
+            }
             if (outdated) reload();
         });
     }
@@ -114,9 +123,11 @@ PluginMain {
     function handleSignal(line) {
         const signal = JSON.parse(line);
         if (signal.member === "NameOwnerChanged") {
+            session++;
             if (signal.payload.data[2] !== "") {
                 reload();
             } else {
+                outdated = false;
                 status = "stopped";
                 devices = [];
             }
@@ -146,13 +157,15 @@ PluginMain {
         });
     }
 
-    function ask(device, feature, method, args, sent) {
+    function ask(device, feature, method, args, sent, done) {
         if (!can(device, feature)) {
             report(plugin.t("not_connected", "Not connected"), true);
+            if (done) done(false);
             return;
         }
         call("/devices/" + device.id + "/" + feature, "device." + feature, method, args, ok => {
             if (ok && sent) report(sent.replace("{name}", device.name));
+            if (done) done(ok);
         });
     }
 
@@ -180,9 +193,9 @@ PluginMain {
         ask(device, "sms", "launchApp", []);
     }
 
-    function sendText(device, text) {
+    function sendText(device, text, done) {
         const link = /^https?:\/\/\S+$/i.test(text.trim());
-        ask(device, "share", link ? "shareUrl" : "shareText", ["s", link ? text.trim() : text], plugin.t("sent", "Sent to {name}"));
+        ask(device, "share", link ? "shareUrl" : "shareText", ["s", link ? text.trim() : text], plugin.t("sent", "Sent to {name}"), done);
     }
 
     function sendFiles(device, paths) {
@@ -236,9 +249,10 @@ PluginMain {
         call("/devices/" + device.id + "/notifications/" + id, "device.notifications.notification", "dismiss", []);
     }
 
-    function reply(device, id, text) {
+    function reply(device, id, text, done) {
         call("/devices/" + device.id + "/notifications/" + id, "device.notifications.notification", "sendReply", ["s", text], ok => {
             if (ok) report(plugin.t("replied", "Reply sent"));
+            if (done) done(ok);
         });
     }
 
@@ -257,7 +271,7 @@ PluginMain {
         if (!popupShown) return;
         if (status === "ready" && !(current && current.online)) search();
     }
-    onDetailedChanged: if (detailed) reload()
+    onDetailedChanged: if (detailed && status !== "stopped") reload()
 
     Timer {
         id: messageTime

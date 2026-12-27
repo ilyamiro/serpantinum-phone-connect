@@ -16,6 +16,7 @@ BarFace {
 
     onClicked: root.togglePopup("phone")
     onIsFaceVisibleChanged: if (!isFaceVisible) hoverMenu.hide()
+    Component.onDestruction: hoverMenu.hide()
 
     Shell.HoverMenuController {
         id: hoverMenu
@@ -25,7 +26,7 @@ BarFace {
             isVisible = false;
         }
 
-        onIsVisibleChanged: if (root.main) root.main.popoutShown = isVisible
+        onIsVisibleChanged: if (root.main) root.main.popoutsShown += isVisible ? 1 : -1
     }
 
     Item {

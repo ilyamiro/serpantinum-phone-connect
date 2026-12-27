@@ -60,10 +60,17 @@ Popup {
 
     function submit() {
         if (input.text.trim() === "") return;
-        if (replyTo) main.reply(device, replyTo.id, input.text);
-        else main.sendText(device, input.text);
+        const text = input.text;
+        const target = replyTo;
+        const done = ok => {
+            if (ok || input.text !== "") return;
+            input.text = text;
+            replyTo = target;
+        };
         replyTo = null;
         input.clear();
+        if (target) main.reply(device, target.id, text, done);
+        else main.sendText(device, text, done);
     }
 
     onDeviceIdChanged: {
@@ -467,7 +474,6 @@ Popup {
                     Layout.fillWidth: true
                     implicitHeight: root.plugin.s(40)
                     baseColor: root.plugin.theme.surface0
-                    subTextColor: root.plugin.theme.text
                     placeholderText: root.replyTo ? root.plugin.t("reply_to", "Reply to {name}").replace("{name}", root.replyTo.title || root.replyTo.app) : root.plugin.t("text_hint", "Send text or a link")
                     onAccepted: root.submit()
                 }
