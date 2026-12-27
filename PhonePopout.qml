@@ -130,8 +130,8 @@ PanelWindow {
 
     visible: reveal.active
 
-    property real menuWidth: info.implicitWidth + s(28)
-    property real menuHeight: info.implicitHeight + s(24)
+    property real menuWidth: Math.max(s(180), Math.ceil(info.implicitWidth) + s(32))
+    property real menuHeight: info.implicitHeight + s(28)
 
     Behavior on menuHeight {
         enabled: root.glidePlacement
@@ -289,12 +289,13 @@ PanelWindow {
             ColumnLayout {
                 id: info
 
-                x: root.s(14)
-                y: root.s(12)
-                spacing: root.s(6)
+                x: root.s(16)
+                y: root.s(14)
+                width: root.menuWidth - root.s(32)
+                spacing: root.s(8)
 
                 PluginText {
-                    Layout.preferredWidth: Math.min(implicitWidth, root.s(220))
+                    Layout.preferredWidth: Math.min(Math.ceil(implicitWidth) + 1, root.s(240))
                     Layout.fillWidth: true
                     horizontalAlignment: Shell.I18n.textAlignment
                     text: root.device ? root.device.name : root.plugin.name
@@ -320,6 +321,7 @@ PanelWindow {
 
                 RowLayout {
                     visible: root.stats.length > 0
+                    Layout.alignment: Shell.I18n.rtl ? Qt.AlignRight : Qt.AlignLeft
                     layoutDirection: Shell.I18n.layoutDirection
                     spacing: root.s(14)
 

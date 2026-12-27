@@ -32,6 +32,20 @@ Popup {
 
     property bool unpairing: false
     property var replyTo: null
+    property real introMain: 0
+    property real introContent: 0
+    property var exitCallback: null
+
+    function startExit(done) {
+        exitCallback = done;
+        introAnim.stop();
+        exitAnim.restart();
+    }
+
+    function finishExit() {
+        exitCallback();
+        if (visible) introAnim.restart();
+    }
 
     function pickFile() {
         main.pickerScreen = root.QsWindow.window.screen;
@@ -56,6 +70,13 @@ Popup {
         unpairing = false;
         replyTo = null;
     }
+    onVisibleChanged: {
+        introAnim.stop();
+        exitAnim.stop();
+        introMain = 0;
+        introContent = 0;
+        if (visible) introAnim.restart();
+    }
     onShownChanged: {
         if (shown) return;
         unpairing = false;
@@ -70,9 +91,39 @@ Popup {
         when: root.main !== null
     }
 
+    ParallelAnimation {
+        id: introAnim
+
+        NumberAnimation { target: root; property: "introMain"; to: 1; duration: 800; easing.type: Easing.OutExpo }
+        SequentialAnimation {
+            PauseAnimation { duration: 100 }
+            NumberAnimation { target: root; property: "introContent"; to: 1; duration: 700; easing.type: Easing.OutExpo }
+        }
+    }
+
+    SequentialAnimation {
+        id: exitAnim
+
+        ParallelAnimation {
+            NumberAnimation { target: root; property: "introContent"; to: 0; duration: 150; easing.type: Easing.InCubic }
+            SequentialAnimation {
+                PauseAnimation { duration: 50 }
+                NumberAnimation { target: root; property: "introMain"; to: 0; duration: 150; easing.type: Easing.InQuart }
+            }
+        }
+        ScriptAction { script: root.finishExit() }
+    }
+
+    component Rise: Translate {
+        y: root.plugin.s(15) * (1 - root.introContent)
+    }
+
     PluginCard {
         anchors.fill: parent
         baseColor: root.plugin.theme.base
+        opacity: root.introMain
+        scale: 0.95 + 0.05 * root.introMain
+        transform: Translate { y: root.plugin.s(20) * (1 - root.introMain) }
 
         ColumnLayout {
             anchors.fill: parent
@@ -223,6 +274,8 @@ Popup {
             RowLayout {
                 id: actionRow
 
+                opacity: root.introContent
+                transform: Rise {}
                 Layout.fillWidth: true
                 visible: root.actions.length > 0
                 layoutDirection: Shell.I18n.layoutDirection
@@ -249,6 +302,8 @@ Popup {
             ListView {
                 id: list
 
+                opacity: root.introContent
+                transform: Rise {}
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: root.entries.length > 0
@@ -287,6 +342,8 @@ Popup {
             Item {
                 id: center
 
+                opacity: root.introContent
+                transform: Rise {}
                 readonly property var content: {
                     const device = root.device;
                     if (!device) return root.notice;
@@ -390,6 +447,8 @@ Popup {
             }
 
             RowLayout {
+                opacity: root.introContent
+                transform: Rise {}
                 Layout.fillWidth: true
                 visible: root.main !== null && root.main.can(root.device, "share")
                 layoutDirection: Shell.I18n.layoutDirection
