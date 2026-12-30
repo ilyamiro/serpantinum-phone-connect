@@ -23,6 +23,9 @@
     "windows": [
       { "id": "picker", "file": "FileWindow.qml" }
     ],
+    "launcher": [
+      { "id": "open", "name": "@name", "file": "LauncherEntry.qml", "global": true }
+    ],
     "menuItems": [
       { "id": "phone", "name": "@name", "icon": "󰄜", "action": { "popup": "phone" } }
     ],

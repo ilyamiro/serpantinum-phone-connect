@@ -17,7 +17,7 @@ serpantinum plugin install serpantinum.phone-connect
 
 Install KDE Connect on this computer and on your phone, and join the same network. A firewall has to let TCP and UDP ports 1714 to 1764 through. On NixOS, `programs.kdeconnect.enable = true` does both on the computer. Browsing files also needs `sshfs`.
 
-Add **Phone Connect** to the bar, click it and pair your phone.
+Add **Phone Connect** to the bar and click it, or open it from the launcher. Then pair your phone.
 
 ## Commands
 
