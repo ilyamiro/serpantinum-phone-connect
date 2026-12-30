@@ -12,6 +12,7 @@
   "icon": "󰄜",
   "i18n": "i18n",
   "permissions": ["exec"],
+  "programs": ["busctl", "find", "sh"],
   "main": "Main.qml",
   "contributes": {
     "barModules": [
