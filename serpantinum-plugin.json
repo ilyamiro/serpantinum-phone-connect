@@ -8,6 +8,7 @@
   "license": "MIT",
   "homepage": "https://github.com/ilyamiro/serpantinum-phone-connect",
   "tags": ["phone", "android", "kde connect", "files", "notifications"],
+  "serpantinum": ">=2.8.3",
   "api": 1,
   "icon": "󰄜",
   "i18n": "i18n",
@@ -30,9 +31,12 @@
     "menuItems": [
       { "id": "phone", "name": "@name", "icon": "󰄜", "action": { "popup": "phone" } }
     ],
+    "settingsCards": [
+      { "id": "accent", "page": "bar-modules", "barModule": "phone", "file": "AccentCard.qml" }
+    ],
     "settings": [
-      { "key": "showBattery", "type": "switch", "label": "@set_battery", "default": true },
-      { "key": "hideOffline", "type": "switch", "label": "@set_hide", "default": false }
+      { "key": "showBattery", "type": "switch", "label": "@set_battery", "default": true, "barModule": "phone" },
+      { "key": "hideOffline", "type": "switch", "label": "@set_hide", "default": false, "barModule": "phone" }
     ]
   }
 }

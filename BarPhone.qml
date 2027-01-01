@@ -107,7 +107,7 @@ BarFace {
         PluginIcon {
             text: dropArea.containsDrag ? "󰕒" : (root.online ? (root.charging ? "󰂄" : "󰄜") : "󰥐")
             font.pixelSize: root.s(15)
-            color: dropArea.containsDrag ? plugin.theme.mauve : (root.low ? plugin.theme.red : (root.online ? plugin.theme.text : plugin.theme.overlay1))
+            color: dropArea.containsDrag ? plugin.theme.mauve : (root.low ? plugin.theme.red : (root.online ? plugin.theme.accentColor(plugin.setting("barAccent", "text")) : plugin.theme.overlay1))
         }
 
         PluginText {
